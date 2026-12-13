@@ -51,6 +51,7 @@ if (-not $webviews) { Write-Host "  no Claude Code webview folders found" }
 foreach ($w in $webviews) {
   Strip-AllBlocks "$($w.FullName)\index.js"  "JS/Shim"
   Strip-AllBlocks "$($w.FullName)\index.css" "CSS"
+  Strip-AllBlocks "$($w.FullName)\newLook.css" "CSS (new look)"
 }
 
 # 2. Remove the deployed runtime files: the real inject-ui.sh + its siblings (ui.conf,

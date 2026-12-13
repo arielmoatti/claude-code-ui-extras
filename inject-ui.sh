@@ -17,9 +17,10 @@ export PATH
 # the JS strings. Notes are benefit-only and capped at 3 rendered lines - see
 # PROJECTS.md in the repo for the authoring rule.
 COMPATIBLE_EXT_VERSION="2.1.331"
-CHANGELOG_VERS=(  "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
-CHANGELOG_MAJOR=( "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
+CHANGELOG_VERS=(  "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
+CHANGELOG_MAJOR=( "1"      "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
 CHANGELOG_NOTES=(
+  "כל התוספות עובדות גם במראה החדש של Claude Code. כפתור Collapse קטן וקריא, לא פס לבן על כל הרוחב."
   "הכפתור שקופץ לתחתית השיחה עובד שוב, גם בגרסה החדשה של Claude Code."
   "מד הקונטקסט מציג את גודל החלון האמיתי, ובריחוף כמה נשאר עד דחיסה אוטומטית."
   "הצבע למתגים והטיפול בהודעות מערכת ירדו. התוסף עושה את שניהם בעצמו."
@@ -230,9 +231,15 @@ FOUND=false
 # getting one pack and not the other.
 for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-*/webview \
            "$HOME"/{.cursor,.antigravity}/extensions/anthropic.claude-code-*/webview; do
-  css="$dir/index.css"
+  # The webview loads ONE stylesheet, chosen by the extension per window:
+  # index.css (classic look) or newLook.css (claudeCode.newLook = true, see
+  # extension.js: look.isNew ? "newLook.css" : "index.css"). Patch every one
+  # that exists, or the JS half runs unstyled under the new look - the
+  # Collapse button then renders as a bare full-width grey bar.
+  csslist=()
+  for f in "$dir/index.css" "$dir/newLook.css"; do [ -f "$f" ] && csslist+=("$f"); done
   js="$dir/index.js"
-  [ -f "$css" ] || continue
+  [ ${#csslist[@]} -gt 0 ] || continue
   FOUND=true
 
   # ── Fast path ────────────────────────────────────────────────────────
@@ -243,7 +250,9 @@ for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-
   # initialization did not complete within 60000ms" timeout, so a
   # near-instant no-op here matters: two greps (~0.05s) replace the whole
   # rebuild.
-  if [ -n "$UI_SIG" ] && grep -qF "$UI_MARKER" "$css" 2>/dev/null \
+  css_current=true
+  for css in "${csslist[@]}"; do grep -qF "$UI_MARKER" "$css" 2>/dev/null || css_current=false; done
+  if [ -n "$UI_SIG" ] && [ "$css_current" = true ] \
        && { [ ! -f "$js" ] || grep -qF "$UI_MARKER" "$js" 2>/dev/null; }; then
     echo "CLAUDE_UI_OK (already current): $dir"
     continue
@@ -261,6 +270,7 @@ for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-
   #   (b) a no-op resume is now truly no-op — when the file is already
   #       current we DON'T rewrite it at all. So a Reload after sleep loads
   #       the already-patched file instead of racing this hook's rewrite.
+  for css in "${csslist[@]}"; do
   csstmp="$css.uiextras.tmp.$$"
   sed '/\/\* Claude UI Extras Patch Start \*\//,/\/\* Claude UI Extras Patch End \*\//d' "$css" > "$csstmp"
   # Trim trailing blank lines so the rebuild is byte-deterministic. Without
@@ -300,6 +310,9 @@ $CSS_START
 .cc-msg-minbtn:hover{opacity:1;transform:scale(1.05);}
 [class*="userMessage_"]:hover .cc-msg-minbtn{display:flex;}
 [class*="userMessage_"]:has([class*="content_"][class*="collapsed_"]) .cc-msg-minbtn,[class*="userMessage_"]:has([class*="collapseButton_"]) .cc-msg-minbtn{right:88px;}
+/* New look (newLook.css): match the native Show more/less there - prompt-fill background, hairline edge, regular text colour - instead of the classic inverted menu colours, which read as a bright block beside the subtle native buttons. */
+body[data-look=new] .cc-msg-minbtn{background-color:var(--app-input-background);color:var(--app-primary-foreground);box-shadow:inset 0 0 0 1px var(--app-fill-border);opacity:1;padding:4px 8px;}
+body[data-look=new] .cc-msg-minbtn:hover{color:var(--app-ink-strong,var(--app-primary-foreground));transform:none;}
 [class*="userMessage_"].cc-msg-min .cc-msg-minbtn{right:0 !important;padding:2px 8px;margin:1px 4px;}  /* folded box is one line (~20px); slim the button so it fits inside instead of bleeding over the border */
 [class*="userMessage_"].cc-msg-min [class*="content_"][class*="content_"]{max-height:1.5em !important;overflow:hidden !important;}
 [class*="userMessage_"].cc-msg-min [class*="truncationGradient_"],[class*="userMessage_"].cc-msg-min [class*="buttonContainer_"],[class*="userMessage_"].cc-msg-min [class*="userMessageAttachments_"]{display:none !important;}
@@ -315,6 +328,7 @@ CSSPATCH
     mv -f "$csstmp" "$css"
     CHANGED=true
   fi
+  done
 
   # ── JS ───────────────────────────────────────────────────────────────
   if [ -f "$js" ]; then
