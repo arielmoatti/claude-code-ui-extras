@@ -17,9 +17,10 @@ export PATH
 # the JS strings. Notes are benefit-only and capped at 3 rendered lines - see
 # PROJECTS.md in the repo for the authoring rule.
 COMPATIBLE_EXT_VERSION="2.1.346"
-CHANGELOG_VERS=(  "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
-CHANGELOG_MAJOR=( "1"      "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
+CHANGELOG_VERS=(  "1.41.1" "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
+CHANGELOG_MAJOR=( "0"      "1"      "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
 CHANGELOG_NOTES=(
+  "במראה החדש: Collapse ו-Expand ליד Show more ובאותו עיצוב, והודעה ארוכה מתקפלת לגובה שהגדרתם."
   "החבילה עובדת גם במראה החדש של Claude Code: המסגרת, Collapse, שעה על כל הודעה ורוחב מלא."
   "הכפתור שקופץ לתחתית השיחה עובד שוב, גם בגרסה החדשה של Claude Code."
   "מד הקונטקסט מציג את גודל החלון האמיתי, ובריחוף כמה נשאר עד דחיסה אוטומטית."
@@ -340,6 +341,21 @@ body[data-look=new] [class*="codeBlockWrapper_"] pre>code{padding-right:28px !im
 body[data-look=new] [class*="codeBlockWrapper_"] [class*="copyButton_"]{right:5px !important;}
 /* In a reply the copy button is not absolute: it sits in the block's grid, position:relative, placed in the corner by the grid itself. Any right offset there pushes it 5px off its spot at rest, and the extension switches its positioning under the pointer, so it jumped sideways on hover. No offset here. */
 body[data-look=new] [class*="timelineMessage_"]>[class*="root_"] [class*="codeBlockWrapper_"]>[class*="copyButton_"]{right:auto !important;}
+/* Collapse / Expand: the same look as the native Show more / Show less of the new look (the prompt card fill, a thin inner outline, small type, the extension's caret: up to collapse, down to expand), and when those are there, in their row on their left (placed by the JS block). The values are the extension's own for those buttons. A folded prompt is one line high, so the button slims down there. */
+body[data-look=new] .cc-msg-minbtn{min-height:max(24px,var(--vscode-chat-font-size,13px)*1.5 + 3px);margin:0 4px -3px 0;padding:0 4px 0 7px;gap:2px;border-radius:var(--corner-radius-medium);background-color:var(--app-input-background);box-shadow:inset 0 0 0 1px var(--app-fill-border);color:var(--app-primary-foreground);font-size:var(--app-font-size-meta);font-weight:400;opacity:1;transition:none;}
+body[data-look=new] .cc-msg-minbtn:hover{background-image:linear-gradient(var(--app-fill-hover) 0 0);color:var(--app-ink-strong);transform:none;opacity:1;}
+body[data-look=new] .cc-msg-minbtn>svg{margin-inline:1px;rotate:-90deg;}
+body[data-look=new] .cc-msg-minbtn.cc-msg-minbtn-on>svg{rotate:90deg;}
+body[data-look=new] [class*="buttonContainer_"]>.cc-msg-minbtn{position:static;pointer-events:auto;}
+body[data-look=new] [class*="userMessage_"].cc-msg-min .cc-msg-minbtn{min-height:0;padding:0 4px 0 7px;margin:0 4px;}
+/* Outside that row the button sits in the card's right corner, where the extension keeps its own Fork or rewind arrow (about 24px wide, shown on hover). On a short or folded prompt the two met and the arrow covered the label, so step left of it. */
+body[data-look=new] [class*="expandableContainer_"]>.cc-msg-minbtn{right:22px !important;}
+/* A right-to-left prompt takes the left corner instead (set by the JS block): its last line starts on the right, under the right corner. */
+body[data-look=new] [class*="expandableContainer_"]>.cc-msg-minbtn.cc-msg-minbtn-left{right:auto !important;left:0;margin:0 0 -3px 4px;}
+/* Long prompts keep the collapsed height from ui.conf (user_msg_max_height), rounded down to whole lines. The new look cuts them to 3 lines in the conversation (an !important rule that outranks the classic one above) and to 2 lines in the copy pinned at the top. */
+body[data-look=new] [class*="userMessage_"] [class*="content_"][class*="collapsed_"]{max-height:round(down,${USER_MSG_MAX_H}px,1lh) !important;}
+body[data-look=new] [class*="collapsed_"] [data-prompt-words]{display:block !important;-webkit-line-clamp:unset !important;line-clamp:none !important;max-height:none !important;}
+body[data-look=new] [data-pinned-line] [data-clamp]{display:block;-webkit-line-clamp:unset;line-clamp:none;max-height:round(down,${USER_MSG_MAX_H}px,1lh);}
 /* The frame also on the one-line copy of the prompt that stays pinned at the top while its reply scrolls. */
 body[data-look=new] [class*="userMessageContainer_"]>[data-pinned-line]{border:2px solid $BORDER_COLOR !important;}
 $CSS_END
@@ -379,6 +395,18 @@ CSSPATCH
     # bundle changes the literal again, the sed no-ops and behavior falls back
     # to the display-only override (CSS) - degraded but never broken.
     sed -i -E 's@\(([A-Za-z_$][A-Za-z0-9_$]*),\{maxHeight:60,@(\1,{maxHeight:window.__ccUserMsgMaxH||'"$USER_MSG_MAX_H"',@g; s@,maxHeight:60\}@,maxHeight:window.__ccUserMsgMaxH||'"$USER_MSG_MAX_H"'}@g' "$jstmp"
+
+    # ── New look: the same collapse decision ────────────────────────────
+    # In the new look the expandable prompt does not compare scrollHeight with
+    # maxHeight at all: it counts lines (blank lines included) and collapses
+    # anything over 4.5 lines (5.5 with code blocks), ending
+    # "return p>4.5||p+<codeblocks>.length*<k>/<lineHeight>>5.5}". So a prompt
+    # that fit the conf'd height still wore Show more. Derive the line count
+    # from the same height instead: whole lines that fit, plus the same half
+    # line of slack. Identifiers matched generically; idempotent (the patched
+    # text no longer has the literals); if the shape changes, the sed no-ops
+    # and the new look keeps its own threshold.
+    sed -i -E 's@return ([A-Za-z_$][A-Za-z0-9_$]*)>4\.5\|\|\1\+([A-Za-z_$][A-Za-z0-9_$]*)\.length\*([A-Za-z_$][A-Za-z0-9_$]*)/([A-Za-z_$][A-Za-z0-9_$]*)>5\.5\}@return \1>Math.floor((window.__ccUserMsgMaxH||'"$USER_MSG_MAX_H"')/\4)+.5||\1+\2.length*\3/\4>Math.floor((window.__ccUserMsgMaxH||'"$USER_MSG_MAX_H"')/\4)+1.5}@' "$jstmp"
 
     # ── Copy Link -> absolute path ──────────────────────────────────────
     # The link context menu's "Copy Link" writes the RAW href to the clipboard.
@@ -1130,8 +1158,20 @@ CSSPATCH
      live ("Collapse" <-> "Collapse all") while the key is down. Window blur
      (Alt+Tab) resets the flag, since the keyup never reaches us. */
   var altDown=false;
+  function isNewLook(){return !!(document.body&&document.body.getAttribute('data-look')==='new');}
+  /* The extension's own caret icon (CaretRight, turned by the CSS block: up
+     for Collapse, down for Expand), so the button reads like the native
+     Show more / Show less next to it. svg[data-icon] picks up the extension's
+     icon styling. Rebuilt only when the label actually changes. */
+  var CARET='<span></span><svg viewBox="0 0 16 16" fill-rule="evenodd" data-icon="regular" aria-hidden="true"><path d="M6 4L10 8L6 12"></path></svg>';
   function labelBtn(b,on){
-    b.textContent=(on?'Expand':'Collapse')+(altDown?' all':'');
+    var t=(on?'Expand':'Collapse')+(altDown?' all':'');
+    if(isNewLook()){
+      if(b.getAttribute('data-cc-label')!==t){b.setAttribute('data-cc-label',t);b.innerHTML=CARET;b.firstChild.textContent=t;}
+      b.classList.toggle('cc-msg-minbtn-on',on);
+    } else {
+      b.textContent=t;
+    }
     b.title=altDown?(on?'Expand ALL prompts back':'Fold ALL prompts to one line')
                    :(on?'Expand this prompt back (hold Alt: all)':'Fold this prompt to one line (hold Alt: all)');
   }
@@ -1192,11 +1232,82 @@ CSSPATCH
       box.classList.toggle(MIN,on);
       var have=box.querySelector('.cc-msg-minbtn');
       if(!on&&isOneLine(c)){if(have)have.remove();continue;}
-      if(!have){have=makeBtn(box);cont.appendChild(have);}
+      if(!have)have=makeBtn(box);
+      place(box,cont,have,on);
       labelBtn(have,on);
     }
   }
+  /* New look: line the button up with the extension's own Show more / Show
+     less, on their left. Show less lives in a flex row (buttonContainer_):
+     join that row, right before it. Show more of a collapsed prompt sits
+     straight in the container, outside any row: stay absolute and take the
+     spot just left of it, measured from where it really is. Measured only
+     under the pointer, the only time the button shows, so the 300ms scan stays
+     cheap; a mouseover hook places it at once instead of up to 300ms late.
+     Folded, or with no native button in view: the corner from the CSS block. */
+  var NATIVE_SEL='[class*="expandButton_"],[class*="collapseButton_"]';
+  function clearPos(b){b.style.removeProperty('right');b.style.removeProperty('bottom');b.style.removeProperty('margin');}
+  function place(box,cont,have,on){
+    if(!isNewLook()){if(have.parentNode!==cont)cont.appendChild(have);return;}
+    var nat=null;
+    if(!on){
+      var nb=cont.querySelectorAll(NATIVE_SEL);
+      for(var k=0;k<nb.length;k++){if(nb[k].offsetWidth>0&&nb[k].offsetHeight>0)nat=nb[k];}
+    }
+    var par=nat&&nat.parentElement;
+    var row=(par&&par!==cont&&/buttonContainer_/.test(String(par.className||'')))?par:null;
+    if(row){
+      if(have.parentNode!==row||have.nextSibling!==nat)row.insertBefore(have,nat);
+      clearPos(have);
+      have.classList.remove('cc-msg-minbtn-left');
+      return;
+    }
+    if(have.parentNode!==cont)cont.appendChild(have);
+    /* In the corner it sits over the last line. A left-to-right last line
+       ends on the left and leaves the right corner free; a right-to-left one
+       starts on the right, right under the button. Mirror the corner for a
+       right-to-left prompt. Read only under the pointer (getComputedStyle). */
+    if(!nat){
+      clearPos(have);
+      if(box.matches(':hover'))have.classList.toggle('cc-msg-minbtn-left',getComputedStyle(cont).direction==='rtl');
+      return;
+    }
+    have.classList.remove('cc-msg-minbtn-left');
+    if(box.matches(':hover')){
+      var cr=cont.getBoundingClientRect(),r=nat.getBoundingClientRect();
+      have.style.setProperty('right',Math.round(cr.right-r.left+4)+'px','important');
+      have.style.setProperty('bottom',Math.round(cr.bottom-r.bottom)+'px','important');
+      have.style.setProperty('margin','0','important');
+    }
+  }
+  document.addEventListener('mouseover',function(e){
+    if(!BTN_ON)return;
+    var t=e.target,box=t&&t.closest?t.closest('[class*="userMessage_"]'):null;
+    if(!box)return;
+    var have=box.querySelector('.cc-msg-minbtn'),cont=box.querySelector('[class*="expandableContainer_"]');
+    if(have&&cont)place(box,cont,have,box.classList.contains(MIN));
+  },true);
   setInterval(scan,300);
+})();
+
+/* ── New look: room for the taller pinned copy of a prompt ──
+   While a long prompt's reply scrolls, the new look pins a short copy of the
+   prompt ([data-pinned-line]) at the top. Its sticky offset is CSS with a
+   fixed two-line height (--pinned-height: calc(3em + 16px)), so once the CSS
+   block lets the copy show the conf'd height, the top of the taller copy was
+   cut off. Hand each pinned prompt the real height of its copy instead. */
+;(function(){
+  function fit(){
+    if(!document.body||document.body.getAttribute('data-look')!=='new')return;
+    var ls=document.querySelectorAll('[data-pinned-line]');
+    for(var i=0;i<ls.length;i++){
+      var ln=ls[i],art=ln.parentElement,h=ln.offsetHeight;
+      if(!art||!h)continue;
+      var v=h+'px';
+      if(art.style.getPropertyValue('--pinned-height')!==v)art.style.setProperty('--pinned-height',v);
+    }
+  }
+  setInterval(fit,300);
 })();
 
 /* ── Hide the advisory usage-limit banner ──

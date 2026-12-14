@@ -80,7 +80,8 @@ Then tell me to start a new session, because the setting is read when the CLI pr
 
 <ul dir="rtl">
 <li>המסגרת סביב ההודעות שלכם, גם על השורה שנשארת מוצמדת למעלה.</li>
-<li>כפתור Collapse / Expand על ההודעות.</li>
+<li>כפתור Collapse / Expand על ההודעות, באותו עיצוב של Show more / Show less ומשמאל להם.</li>
+<li>הודעה ארוכה מתקפלת לגובה שהגדרתם ב-<code>user_msg_max_height</code>, ולא ל-3 שורות. גם כשהיא מוצמדת למעלה, בזמן שגוללים בתשובה שלה, רואים ממנה יותר משתי שורות.</li>
 <li>שעה מתחת לכל הודעה ולכל תשובה, ולא רק מתחת לאחרונה.</li>
 <li>השיחה ברוחב מלא, בלי שבירת שורה באמצע הפאנל. תיבת ההקלדה נשארת ברוחב הרגיל, ממורכזת.</li>
 <li>בלוקי קוד ברוחב שהגדרתם ב-<code>code_block_max_width</code>, עם כפתור ההעתקה בפינה שלהם.</li>
