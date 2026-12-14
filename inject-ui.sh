@@ -16,10 +16,11 @@ export PATH
 # " \ | &  - ASCII apostrophes are auto-swapped to U+2019 so they can't break
 # the JS strings. Notes are benefit-only and capped at 3 rendered lines - see
 # PROJECTS.md in the repo for the authoring rule.
-COMPATIBLE_EXT_VERSION="2.1.331"
-CHANGELOG_VERS=(  "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
-CHANGELOG_MAJOR=( "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
+COMPATIBLE_EXT_VERSION="2.1.346"
+CHANGELOG_VERS=(  "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
+CHANGELOG_MAJOR=( "1"      "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
 CHANGELOG_NOTES=(
+  "החבילה עובדת גם במראה החדש של Claude Code: המסגרת, Collapse, שעה על כל הודעה ורוחב מלא."
   "הכפתור שקופץ לתחתית השיחה עובד שוב, גם בגרסה החדשה של Claude Code."
   "מד הקונטקסט מציג את גודל החלון האמיתי, ובריחוף כמה נשאר עד דחיסה אוטומטית."
   "הצבע למתגים והטיפול בהודעות מערכת ירדו. התוסף עושה את שניהם בעצמו."
@@ -233,6 +234,12 @@ for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-
   css="$dir/index.css"
   js="$dir/index.js"
   [ -f "$css" ] || continue
+  # The extension ships a second stylesheet, newLook.css, and loads it INSTEAD
+  # of index.css while its "New Look" setting is on (one or the other, never
+  # both). Patch every stylesheet that is there, so a window picks up the patch
+  # whichever look it loads. Builds without newLook.css only have index.css.
+  css_files=("$css")
+  [ -f "$dir/newLook.css" ] && css_files+=("$dir/newLook.css")
   FOUND=true
 
   # ── Fast path ────────────────────────────────────────────────────────
@@ -243,7 +250,11 @@ for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-
   # initialization did not complete within 60000ms" timeout, so a
   # near-instant no-op here matters: two greps (~0.05s) replace the whole
   # rebuild.
-  if [ -n "$UI_SIG" ] && grep -qF "$UI_MARKER" "$css" 2>/dev/null \
+  _css_current=true
+  for _c in "${css_files[@]}"; do
+    grep -qF "$UI_MARKER" "$_c" 2>/dev/null || { _css_current=false; break; }
+  done
+  if [ -n "$UI_SIG" ] && [ "$_css_current" = true ] \
        && { [ ! -f "$js" ] || grep -qF "$UI_MARKER" "$js" 2>/dev/null; }; then
     echo "CLAUDE_UI_OK (already current): $dir"
     continue
@@ -261,6 +272,10 @@ for dir in "$HOME"/.vscode{,-insiders,-server}/extensions/anthropic.claude-code-
   #   (b) a no-op resume is now truly no-op — when the file is already
   #       current we DON'T rewrite it at all. So a Reload after sleep loads
   #       the already-patched file instead of racing this hook's rewrite.
+  # The SAME block goes into every stylesheet (index.css and newLook.css). The
+  # rules for the new look are scoped to body[data-look=new], which the
+  # extension sets only when that look is on, so they stay inert in index.css.
+  for css in "${css_files[@]}"; do
   csstmp="$css.uiextras.tmp.$$"
   sed '/\/\* Claude UI Extras Patch Start \*\//,/\/\* Claude UI Extras Patch End \*\//d' "$css" > "$csstmp"
   # Trim trailing blank lines so the rebuild is byte-deterministic. Without
@@ -307,6 +322,26 @@ $CSS_START
 [class*="userMessage_"] [class*="buttonContainer_"]{direction:ltr !important;}
 /* Advisory usage-limit banner. The class is put on by the JS scan below, which is the whole point: the SAME banner component renders both the advisory warning and the hard "you've hit your limit" stop, and only the text tells them apart - so this cannot be a :has([class*="usageLink_"]) rule, which would swallow the hard stop too. The banner class is hashed per build and is shared with the settings-error and browser-connection banners, hence the .cc-usage-warn qualifier rather than a bare prefix match. */
 [class*="banner_"].cc-usage-warn{display:none !important;}
+/* ── New look (newLook.css) ── Scoped to body[data-look=new]: the extension sets that attribute only while its New Look setting is on, so none of this touches the classic look. */
+/* Edge to edge, like the classic look. The new look caps the chat column at --app-column (960px) and every paragraph, list and summary at --app-measure (54 characters), so text wrapped at about two thirds of a wide panel. */
+body[data-look=new]{--app-column:100vw;--app-measure:100vw;}
+/* ...with the classic side room around the conversation: 20px on each side (the classic stylesheet's value). Once the column cap is gone, the new look falls back to 16px on the left and 6px on the right, where it nets out the scrollbar. */
+body[data-look=new] [class*="chatContainer_"]>[class*="stickyMode_"]{--chat-margin:20px;padding-left:20px;padding-right:20px;}
+/* ...but the prompt box keeps the classic size: at most 680px wide, centered (the classic stylesheet's own value). The column override above would stretch it edge to edge. */
+body[data-look=new] [class*="chatContainer_"]>[class*="inputContainer_"]{max-width:680px;margin-left:auto;margin-right:auto;}
+/* Time stamps on every prompt and every reply. The new look keeps them in the page at opacity 0 until the pointer is over the message, except on the newest reply. Only the resting state is forced: under the pointer the extension moves the stamp of a pinned prompt around and hides it on purpose while the prompt is open. */
+body[data-look=new] [class*="userMessageContainer_"]:not(:hover):not(:focus-within)>[data-message-stamp],body[data-look=new] [data-reply-stamp]{opacity:1 !important;}
+/* With the reply time always shown, keep its room in the row of reply buttons (copy, bookmark) at all times. The extension only reserves it under the pointer, so the buttons slid sideways on hover. */
+body[data-look=new] [class*="timelineMessage_"]>[data-reply-stamp]~[class*="assistantActions_"]{padding-right:var(--time-room) !important;}
+/* Code / copy blocks. The new look draws the frame and the dark well on the wrapper, not on the pre, so capping the pre (as for the classic look) left a full-width frame around a half-width block, with the copy button stranded in the middle. Cap the wrapper instead and put the button back in its corner. The new look has its own header row for the button, so the classic 36px strip above the code goes; the right padding keeps a wrapped first line from running under the button. */
+body[data-look=new] [class*="codeBlockWrapper_"]{max-width:$CODE_BLOCK_MAX_WIDTH !important;}
+body[data-look=new] [class*="codeBlockWrapper_"] pre{max-width:none !important;padding-top:calc(8px + var(--head-height,0px)) !important;}
+body[data-look=new] [class*="codeBlockWrapper_"] pre>code{padding-right:28px !important;}
+body[data-look=new] [class*="codeBlockWrapper_"] [class*="copyButton_"]{right:5px !important;}
+/* In a reply the copy button is not absolute: it sits in the block's grid, position:relative, placed in the corner by the grid itself. Any right offset there pushes it 5px off its spot at rest, and the extension switches its positioning under the pointer, so it jumped sideways on hover. No offset here. */
+body[data-look=new] [class*="timelineMessage_"]>[class*="root_"] [class*="codeBlockWrapper_"]>[class*="copyButton_"]{right:auto !important;}
+/* The frame also on the one-line copy of the prompt that stays pinned at the top while its reply scrolls. */
+body[data-look=new] [class*="userMessageContainer_"]>[data-pinned-line]{border:2px solid $BORDER_COLOR !important;}
 $CSS_END
 CSSPATCH
   if cmp -s "$csstmp" "$css"; then
@@ -315,6 +350,7 @@ CSSPATCH
     mv -f "$csstmp" "$css"
     CHANGED=true
   fi
+  done
 
   # ── JS ───────────────────────────────────────────────────────────────
   if [ -f "$js" ]; then
