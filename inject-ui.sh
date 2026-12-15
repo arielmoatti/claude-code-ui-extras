@@ -16,10 +16,11 @@ export PATH
 # " \ | &  - ASCII apostrophes are auto-swapped to U+2019 so they can't break
 # the JS strings. Notes are benefit-only and capped at 3 rendered lines - see
 # PROJECTS.md in the repo for the authoring rule.
-COMPATIBLE_EXT_VERSION="2.1.346"
-CHANGELOG_VERS=(  "1.41.1" "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
-CHANGELOG_MAJOR=( "0"      "1"      "1"      "1"      "0"      "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
+COMPATIBLE_EXT_VERSION="2.1.347"
+CHANGELOG_VERS=(  "1.42.0" "1.41.1" "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
+CHANGELOG_MAJOR=( "0"      "0"      "1"      "1"      "1"      "0"     "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
 CHANGELOG_NOTES=(
+  "במראה החדש: הודעה שמחכה בתור נשארת במסגרת המקווקות של התוסף, ו-Collapse ו-Expand יושבים תמיד בימין, באותה נקודה."
   "במראה החדש: Collapse ו-Expand ליד Show more ובאותו עיצוב, והודעה ארוכה מתקפלת לגובה שהגדרתם."
   "החבילה עובדת גם במראה החדש של Claude Code: המסגרת, Collapse, שעה על כל הודעה ורוחב מלא."
   "הכפתור שקופץ לתחתית השיחה עובד שוב, גם בגרסה החדשה של Claude Code."
@@ -350,14 +351,16 @@ body[data-look=new] [class*="buttonContainer_"]>.cc-msg-minbtn{position:static;p
 body[data-look=new] [class*="userMessage_"].cc-msg-min .cc-msg-minbtn{min-height:0;padding:0 4px 0 7px;margin:0 4px;}
 /* Outside that row the button sits in the card's right corner, where the extension keeps its own Fork or rewind arrow (about 24px wide, shown on hover). On a short or folded prompt the two met and the arrow covered the label, so step left of it. */
 body[data-look=new] [class*="expandableContainer_"]>.cc-msg-minbtn{right:22px !important;}
-/* A right-to-left prompt takes the left corner instead (set by the JS block): its last line starts on the right, under the right corner. */
-body[data-look=new] [class*="expandableContainer_"]>.cc-msg-minbtn.cc-msg-minbtn-left{right:auto !important;left:0;margin:0 0 -3px 4px;}
+/* A folded prompt keeps its Expand where its Collapse was (set by the JS block), and its one line stops short of it, so a right-to-left line does not start under the button. */
+body[data-look=new] [class*="userMessage_"].cc-msg-min [class*="content_"][class*="content_"]{padding-right:var(--cc-fold-room,0px) !important;}
 /* Long prompts keep the collapsed height from ui.conf (user_msg_max_height), rounded down to whole lines. The new look cuts them to 3 lines in the conversation (an !important rule that outranks the classic one above) and to 2 lines in the copy pinned at the top. */
 body[data-look=new] [class*="userMessage_"] [class*="content_"][class*="collapsed_"]{max-height:round(down,${USER_MSG_MAX_H}px,1lh) !important;}
 body[data-look=new] [class*="collapsed_"] [data-prompt-words]{display:block !important;-webkit-line-clamp:unset !important;line-clamp:none !important;max-height:none !important;}
 body[data-look=new] [data-pinned-line] [data-clamp]{display:block;-webkit-line-clamp:unset;line-clamp:none;max-height:round(down,${USER_MSG_MAX_H}px,1lh);}
 /* The frame also on the one-line copy of the prompt that stays pinned at the top while its reply scrolls. */
 body[data-look=new] [class*="userMessageContainer_"]>[data-pinned-line]{border:2px solid $BORDER_COLOR !important;}
+/* A prompt sent while Claude is still working waits in the queue, and the new look draws it with a thin dashed grey edge until it runs (the extension's own values below). Our colored frame covered that state, so a waiting prompt keeps the dashed edge, and the frame comes back once the prompt runs. The queue state lives on the outer message row: no data-transcript-message yet, and no data-ran. The inner container carries neither attribute either, so the rule names the outer row by its message_ class. */
+body[data-look=new] :is([class^="message_"],[class*=" message_"])[class*="userMessageContainer_"]:not([data-transcript-message]):not([data-ran]) [class*="userMessage_"]{border:1px dashed color-mix(in srgb,var(--app-control-border) 70%,transparent) !important;}
 $CSS_END
 CSSPATCH
   if cmp -s "$csstmp" "$css"; then
@@ -1244,40 +1247,69 @@ CSSPATCH
      spot just left of it, measured from where it really is. Measured only
      under the pointer, the only time the button shows, so the 300ms scan stays
      cheap; a mouseover hook places it at once instead of up to 300ms late.
-     Folded, or with no native button in view: the corner from the CSS block. */
+     With no native button in view: the right corner from the CSS block, also
+     for a right-to-left prompt. */
   var NATIVE_SEL='[class*="expandButton_"],[class*="collapseButton_"]';
   function clearPos(b){b.style.removeProperty('right');b.style.removeProperty('bottom');b.style.removeProperty('margin');}
+  /* Collapse and Expand are one toggle, so Expand takes the exact spot
+     Collapse had. Folding hides the native row (and on a long prompt Collapse
+     sits left of Show more / Show less in it), so the spot is measured while
+     unfolded, under the pointer, from the container's right edge, and kept per
+     prompt. A long prompt folded by Alt+click before it was ever hovered
+     borrows the last spot measured on a long prompt; a short one starts in the
+     corner and is measured there on its first hover. The folded line keeps
+     clear of the button (--cc-fold-room), so a right-to-left line does not
+     start under it. */
+  var spotOf={},lastLongSpot=null;
+  function measureSpot(key,cont,have,isLong){
+    var cr=cont.getBoundingClientRect(),br=have.getBoundingClientRect();
+    if(br.width>0){spotOf[key]={r:Math.round(cr.right-br.right),w:Math.round(br.width)};if(isLong)lastLongSpot=spotOf[key];}
+  }
   function place(box,cont,have,on){
     if(!isNewLook()){if(have.parentNode!==cont)cont.appendChild(have);return;}
-    var nat=null;
-    if(!on){
-      var nb=cont.querySelectorAll(NATIVE_SEL);
-      for(var k=0;k<nb.length;k++){if(nb[k].offsetWidth>0&&nb[k].offsetHeight>0)nat=nb[k];}
+    var c=contentOf(box),key=c?keyOf(c):'';
+    if(on){
+      if(have.parentNode!==cont)cont.appendChild(have);
+      /* The extension renders Show more / Show less only for a prompt taller
+         than its collapse height, and they stay in the page (hidden) while
+         the prompt is folded: their presence is what makes a prompt long. */
+      var sp=spotOf[key]||(cont.querySelector(NATIVE_SEL)?lastLongSpot:null);
+      if(sp){
+        have.style.setProperty('right',sp.r+'px','important');
+        have.style.setProperty('margin','0','important');
+        have.style.removeProperty('bottom');
+        var room=(sp.r+sp.w+6)+'px';
+        if(box.style.getPropertyValue('--cc-fold-room')!==room)box.style.setProperty('--cc-fold-room',room);
+      } else {
+        clearPos(have);
+        if(box.matches(':hover'))measureSpot(key,cont,have,false);
+      }
+      return;
     }
+    if(box.style.getPropertyValue('--cc-fold-room'))box.style.removeProperty('--cc-fold-room');
+    var nat=null;
+    var nb=cont.querySelectorAll(NATIVE_SEL);
+    for(var k=0;k<nb.length;k++){if(nb[k].offsetWidth>0&&nb[k].offsetHeight>0)nat=nb[k];}
     var par=nat&&nat.parentElement;
     var row=(par&&par!==cont&&/buttonContainer_/.test(String(par.className||'')))?par:null;
     if(row){
       if(have.parentNode!==row||have.nextSibling!==nat)row.insertBefore(have,nat);
       clearPos(have);
-      have.classList.remove('cc-msg-minbtn-left');
+      if(box.matches(':hover'))measureSpot(key,cont,have,true);
       return;
     }
     if(have.parentNode!==cont)cont.appendChild(have);
-    /* In the corner it sits over the last line. A left-to-right last line
-       ends on the left and leaves the right corner free; a right-to-left one
-       starts on the right, right under the button. Mirror the corner for a
-       right-to-left prompt. Read only under the pointer (getComputedStyle). */
     if(!nat){
       clearPos(have);
-      if(box.matches(':hover'))have.classList.toggle('cc-msg-minbtn-left',getComputedStyle(cont).direction==='rtl');
+      if(box.matches(':hover'))measureSpot(key,cont,have,false);
       return;
     }
-    have.classList.remove('cc-msg-minbtn-left');
     if(box.matches(':hover')){
       var cr=cont.getBoundingClientRect(),r=nat.getBoundingClientRect();
       have.style.setProperty('right',Math.round(cr.right-r.left+4)+'px','important');
       have.style.setProperty('bottom',Math.round(cr.bottom-r.bottom)+'px','important');
       have.style.setProperty('margin','0','important');
+      measureSpot(key,cont,have,true);
     }
   }
   document.addEventListener('mouseover',function(e){
