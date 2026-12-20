@@ -299,6 +299,15 @@ Step 4 — Ask me to do Reload Window (Ctrl+Shift+P → Developer: Reload Window
 <li>עשו Reload Window ב-VSCode (<code dir="ltr">Ctrl+Shift+P → Developer: Reload Window</code>)</li>
 </ol>
 
+### עדכונים
+
+<p dir="rtl">החבילה מתעדכנת לבד. בכל פעם שפותחים צ'אט היא בודקת ברקע אם יצאה גרסה חדשה, ומורידה אותה. הגרסה החדשה נכנסת לפעולה בצ'אט הבא, וקלוד יגיד לכם מה התחדש ושצריך לעשות <b>Reload Window</b>.</p>
+
+<ul dir="rtl">
+<li><b>איזו גרסה מותקנת אצלי?</b> קליק ימני על מד הקונטקסט, והגרסה כתובה בתחתית החלון שנפתח.</li>
+<li><b>שיניתם משהו בסקריפט בעצמכם?</b> עדכון מחליף את הסקריפט כולו. כדי לשמור על השינויים, כבו את העדכון האוטומטי עם <code dir="ltr">auto_update=false</code> בקובץ <code dir="ltr">ui.conf</code>.</li>
+</ul>
+
 ---
 
 ## הגדרות
@@ -332,6 +341,9 @@ history_only_when_empty=true
 
 # הסתרת ההתראה על התקרבות למכסה (true / false) - ברירת מחדל: דולק
 hide_usage_warning=true
+
+# עדכון אוטומטי של החבילה (true / false) - ברירת מחדל: דולק
+auto_update=true
 ```
 
 <div dir="rtl">
@@ -547,6 +559,13 @@ The script will:
 2. Run `bash scripts/inject-ui.sh`
 3. Reload VSCode window (`Ctrl+Shift+P → Developer: Reload Window`)
 
+### Updates
+
+The pack updates itself. Every time you open a chat it checks in the background for a new version and downloads it. The new version takes effect in the next chat, and Claude will tell you what's new and that you need to **Reload Window**.
+
+- **Which version am I on?** Right-click the context badge - the version is at the bottom of the popup.
+- **Changed the script yourself?** An update replaces the whole script. To keep your changes, turn auto-update off with `auto_update=false` in `ui.conf`.
+
 ---
 
 ## Configuration
@@ -578,6 +597,9 @@ history_only_when_empty=true
 
 # Hide the “approaching your limit” banner (true / false) - default: on
 hide_usage_warning=true
+
+# Update the pack automatically (true / false) - default: on
+auto_update=true
 ```
 
 Then re-run `bash scripts/inject-ui.sh` and reload VSCode.
