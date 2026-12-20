@@ -16,10 +16,11 @@ export PATH
 # " \ | &  - ASCII apostrophes are auto-swapped to U+2019 so they can't break
 # the JS strings. Notes are benefit-only and capped at 3 rendered lines - see
 # PROJECTS.md in the repo for the authoring rule.
-COMPATIBLE_EXT_VERSION="2.1.347"
-CHANGELOG_VERS=(  "1.42.0" "1.41.1" "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
-CHANGELOG_MAJOR=( "0"      "0"      "1"      "1"      "1"      "0"     "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
+COMPATIBLE_EXT_VERSION="2.1.353"
+CHANGELOG_VERS=(  "1.42.1" "1.42.0" "1.41.1" "1.41.0" "1.40.0" "1.39.0" "1.38.0" "1.37.0" "1.36.0" "1.35.0" "1.34.0" "1.33.0" "1.32.0" "1.30.0" "1.29.0" "1.28.0" "1.27.0" "1.26.0" "1.25.0" "1.24.0" "1.23.0" "1.22.0" "1.21.0" "1.20.0" "1.19.0" "1.18.0" "1.17.1" "1.17.0" "1.16.0" "1.15.0" "1.14.0" "1.13.0" "1.12.0" "1.11.0" "1.10.0" "1.9.0" "1.8.0" "1.7.0" "1.6.0" "1.5.0" )
+CHANGELOG_MAJOR=( "0"      "0"      "0"      "1"      "1"      "1"      "0"     "0"      "1"     "0"   "0"      "0"      "1"   "0"    "1"      "1"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "1"      "0"      "1"      "0"      "0"      "0"      "1"      "0"      "0"      "1"      "1"      "0"      "0"     "0"     "0"     "1"     "1"     )
 CHANGELOG_NOTES=(
+  "במראה החדש: תיבת הכתיבה נשארת שלמה, עם פינות מעוגלות, גם כשאזהרת המכסה מוסתרת."
   "במראה החדש: הודעה שמחכה בתור נשארת במסגרת המקווקות של התוסף, ו-Collapse ו-Expand יושבים תמיד בימין, באותה נקודה."
   "במראה החדש: Collapse ו-Expand ליד Show more ובאותו עיצוב, והודעה ארוכה מתקפלת לגובה שהגדרתם."
   "החבילה עובדת גם במראה החדש של Claude Code: המסגרת, Collapse, שעה על כל הודעה ורוחב מלא."
@@ -1374,7 +1375,24 @@ CSSPATCH
       if(!b)continue;
       /* Drop the link label so it can never land inside the match. */
       var t=(b.textContent||'').replace(/View usage/g,'');
-      b.classList.toggle('cc-usage-warn',WARN.test(t));
+      var warn=WARN.test(t);
+      b.classList.toggle('cc-usage-warn',warn);
+      dock(b,!warn);
+    }
+  }
+  /* New look: a banner carrying the docked_ class is drawn as one piece with
+     the prompt box, which loses its rounded top corners and its colored top
+     edge (.pile:has(.docked)>form>fieldset). display:none does not stop a
+     :has() from matching, so the hidden banner has to give that class up too.
+     It is kept on the element and put back when the banner is shown again. */
+  function dock(b,on){
+    if(on){
+      if(b.__ccDocked){b.classList.add(b.__ccDocked);b.__ccDocked='';}
+      return;
+    }
+    for(var i=b.classList.length-1;i>=0;i--){
+      var c=b.classList[i];
+      if(c.indexOf('docked_')===0){b.__ccDocked=c;b.classList.remove(c);}
     }
   }
   setInterval(scan,300);
